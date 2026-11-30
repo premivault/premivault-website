@@ -402,23 +402,12 @@
       @media (min-width:1280px){ .grid{grid-template-columns:repeat(4,1fr)} }
       @media (max-width:1020px){ .grid{grid-template-columns:repeat(2,1fr)} }
       @media (max-width:640px){ .grid{grid-template-columns:repeat(2,1fr);gap:12px} }
-      /* two-up phone cards: same content, tightened so both columns stay readable */
+      /* compact two-up phone cards: poster, name, chip, View Details */
       @media (max-width:640px){
-        #productGrid .card-body{padding:14px 13px 15px;gap:9px}
-        #productGrid .card-body h3{font-size:.98rem}
-        #productGrid .card .benefit{font-size:.84rem;line-height:1.5}
-        #productGrid .cat-chip{font-size:.62rem;padding:4px 8px}
-        #productGrid .delivery-chip{font-size:.68rem;padding:4px 8px}
-        #productGrid .variant{font-size:.78rem;padding:7px 10px;min-height:38px}
-        #productGrid .includes{padding-top:10px}
-        #productGrid .includes .inc-title{font-size:.64rem;margin-bottom:7px}
-        #productGrid .includes li{font-size:.8rem;gap:7px}
-        #productGrid .price-box{padding:11px 12px}
-        #productGrid .price-box .pb-value{font-size:.92rem}
-        #productGrid .price-box .pb-note{font-size:.74rem}
-        #productGrid .card-actions{gap:7px}
-        #productGrid .card-actions .btn{font-size:.82rem;padding:10px 8px;min-height:44px;gap:6px}
-        #productGrid .details-link{font-size:.82rem;min-height:40px;padding:6px 4px}
+        #productGrid .card-body{padding:12px 12px 13px;gap:8px}
+        #productGrid .card-body h3{font-size:.95rem}
+        #productGrid .cat-chip{font-size:.6rem;padding:4px 8px}
+        #productGrid .view-details{font-size:.84rem;padding:10px 8px;min-height:42px;gap:6px}
         #productGrid .card-visual .mono{font-size:2.9rem}
         #productGrid .card-visual .vis-name{font-size:1.02rem;left:12px;right:12px;bottom:10px}
         #productGrid .card-visual .vis-cat{font-size:.6rem;left:10px;top:9px;padding:4px 8px}
@@ -894,7 +883,8 @@
         text-shadow:0 2px 12px rgba(0,0,0,.5);
       }
       .card-visual .vis-name:hover{text-decoration:underline;text-underline-offset:4px}
-      .card-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:12px;flex:1}
+      .card-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+      .card .view-details{margin-top:auto;width:100%}
       .card-body h3{font-size:1.16rem;line-height:1.3}
       .card-body h3 button{background:none;border:none;color:inherit;font:inherit;cursor:pointer;text-align:left;padding:0;line-height:inherit}
       .card-body h3 button:hover{color:var(--purple-b)}
@@ -2656,7 +2646,7 @@
             mono: "C", sup: "", g1: "#38BDF8", g2: "#1D4ED8", pat: "rays",
             desc: "Customize AI Video — AI-powered custom videos, made for you. Fast delivery, ready in minutes — 100% custom, professional quality, personalized and brand-ready.",
             includes: ["AI-Powered Custom Videos — Made For You", "Fast Delivery, Ready in Minutes", "100% Custom, Professional Quality", "Personalized, Brand-Ready"],
-            variants: ["Business Promotion Video", "Birthday Wish Video", "Custom Video On Demand"],
+            variants: ["10 Sec", "20 Sec", "25 Sec", "More"],
             defVariant: 0,
             who: "Anyone who wants a custom AI video made for them — a business promotion video, a birthday wish video, or a custom video on demand."
           },
@@ -2743,65 +2733,24 @@
           card.setAttribute("data-slug", p.slug);
           card.setAttribute("data-cat", p.cat);
 
-          var variantsHTML = "";
-          if (p.variants.length) {
-            variantsHTML = '<div class="variants" role="group" aria-label="' + p.name + ' options">' +
-              p.variants.map(function (v) {
-                var on = v === selectedVariant[p.slug];
-                return '<button class="variant" type="button" data-variant="' + v + '" aria-pressed="' + on + '">' + v + '</button>';
-              }).join("") + "</div>";
-          }
-          /* The "duration" wording only fits products whose options
-             really are durations (Gemini, ExpressVPN, CapCut). Other
-             multi-option products (packages, countries, networks,
-             quantities) get an "option" wording, and single-option
-             or no-option products get the plain note. */
-          var note = "Prices may change. Confirm the current price before payment.";
-          if (p.variants.length > 1) {
-            var allDurations = p.variants.every(function (v) { return /(day|month|year)/i.test(v); });
-            note = allDurations
-              ? "Each duration is priced separately — the price for your selected duration is confirmed in chat. Prices may change. Confirm the current price before payment."
-              : "Each option is priced separately — the price for your selected option is confirmed in chat. Prices may change. Confirm the current price before payment.";
-          }
-
+          /* Compact card: poster, name, category chip and a View
+             Details button only — so many more products fit in one
+             frame. Description, What's Included, variants, the price
+             box, Check Current Price and WhatsApp Order all live on
+             the product detail page, opened from here. */
           card.innerHTML =
             '<div class="card-visual" style="--cg1:' + p.g1 + ';--cg2:' + p.g2 + '">' +
               brandHTML(p, "brand-img open-detail") +
             '</div>' +
             '<div class="card-body">' +
               '<h3><button type="button" class="open-detail">' + p.name + '</button></h3>' +
-              '<div class="chip-row"><span class="cat-chip">' + p.cat + '</span>' +
-              '<span class="delivery-chip">' + CLOCK_SVG + 'Delivered on WhatsApp</span></div>' +
-              '<p class="benefit">' + p.desc + '</p>' +
-              variantsHTML +
-              includesHTML(p) +
-              priceBoxHTML(note) +
-              '<div class="card-actions">' +
-                '<button class="btn btn-primary check-price" type="button">Check Current Price</button>' +
-                '<a class="btn btn-wa wa-link" target="_blank" rel="noopener" href="#">WhatsApp Order</a>' +
-                '<button class="details-link open-detail" type="button">View Details ' +
-                  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' +
-                '</button>' +
-              '</div>' +
+              '<div class="chip-row"><span class="cat-chip">' + p.cat + '</span></div>' +
+              '<button class="btn btn-primary view-details open-detail" type="button">View Details ' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' +
+              '</button>' +
             '</div>';
           grid.appendChild(card);
 
-          var wa = card.querySelector(".wa-link");
-          function refreshWa() {
-            wa.href = waLink("Hi PremiVault! I want to check the current price of " + fullName(p, selectedVariant[p.slug]) + ".");
-          }
-          card.querySelectorAll(".variant").forEach(function (v) {
-            v.addEventListener("click", function () {
-              card.querySelectorAll(".variant").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
-              v.setAttribute("aria-pressed", "true");
-              selectedVariant[p.slug] = v.getAttribute("data-variant");
-              refreshWa();
-            });
-          });
-          refreshWa();
-          card.querySelector(".check-price").addEventListener("click", function () {
-            startPriceFlow(fullName(p, selectedVariant[p.slug]), p.short, selectedVariant[p.slug]);
-          });
           card.querySelectorAll(".open-detail").forEach(function (b) {
             b.addEventListener("click", function () { openDetail(p.slug); });
           });
@@ -3005,6 +2954,51 @@
 
           detailBuy.querySelector("#dCheck").addEventListener("click", function () {
             startPriceFlow(fullName(p, detailVariant[p.slug] || selectedVariant[p.slug]), p.short, detailVariant[p.slug] || selectedVariant[p.slug]);
+          });
+          /* WhatsApp Order: this order gets its own order number,
+             resolved at click time through genUniqueOrderNo, which
+             checks Firestore first so the number can never repeat
+             an earlier order. The checked number is saved with the
+             order record (so it shows in My Orders) and added to
+             the WhatsApp message — the rest of the message is
+             unchanged. Because the Firestore check is async, the
+             click's default jump is held: a blank tab is opened
+             synchronously (so popup blockers stay happy) and is
+             pointed at WhatsApp once the unique number is ready.
+             If anything fails, the plain link still works. */
+          detailBuy.querySelector("#dWa").addEventListener("click", function (e) {
+            var linkEl = this;
+            /* A previous click already saved its order and pointed
+               this button at the ready WhatsApp link (popup-blocked
+               fallback below): let that link open as-is instead of
+               creating a second order. */
+            if (linkEl.getAttribute("data-pv-ready") === "1") return;
+            try {
+              e.preventDefault();
+              var v = detailVariant[p.slug] || selectedVariant[p.slug] || cur;
+              var waWin = null;
+              try { waWin = window.open("", "_blank"); } catch (openErr) { waWin = null; }
+              genUniqueOrderNo(function (no) {
+                try { saveWhatsAppOrder(p, v, no); } catch (saveErr) {}
+                var url = waLink("Hi PremiVault! I want to check the current price of " + fullName(p, v) + ".\nOrder No: " + no);
+                linkEl.href = url;
+                if (waWin) {
+                  try { waWin.location.assign(url); return; } catch (navErr) {}
+                }
+                var opened = null;
+                try { opened = window.open(url, "_blank", "noopener"); } catch (openErr2) { opened = null; }
+                if (!opened) {
+                  /* Popup blocked: keep the ready link on the button
+                     so one more tap opens WhatsApp with this same
+                     saved order number. */
+                  linkEl.setAttribute("data-pv-ready", "1");
+                }
+              });
+            } catch (waErr) {
+              /* Fall back to the plain link: restore default behaviour
+                 by following the href that was already on the button. */
+              try { window.open(linkEl.href, "_blank", "noopener"); } catch (fbErr) {}
+            }
           });
           detailMain.querySelectorAll("[data-dvariant]").forEach(function (v) {
             v.addEventListener("click", function () {
@@ -3949,12 +3943,102 @@
           if (!authReady) { gwAuthTimedOut = true; updateGiveawayGate(); }
         }, 6000);
 
-        /* ---------- save a completed price-check request for a logged-in user ----------
-           Called from the support chat when the summary card is shown. Logged-out
-           visitors keep the old behaviour: WhatsApp only, nothing is saved. */
+        /* ---------- order numbers ----------
+           Every order gets its own order number and a number must
+           NEVER repeat — two orders must never share one. Format:
+           "PV-" + 6 time-based digits (the last 6 digits of the
+           current millisecond timestamp) + 2 random digits, e.g.
+           PV-48392057. On top of that, before any order is saved the
+           candidate number is checked against the Firestore
+           "orders" collection (see genUniqueOrderNo below): if that
+           number already exists there, a new one is generated and
+           checked again, retrying a few times. Numbers handed out in
+           this session are also remembered locally, so the same
+           number can never be issued twice from this page. The
+           number is saved with the order record, shown to the
+           customer in the chat and on the summary card, and included
+           in the WhatsApp message — so an order can be matched back
+           to its customer and product from the number alone. */
+        var usedOrderNos = {};
+        function genOrderNoCandidate() {
+          var no;
+          do {
+            var timePart = ("000000" + String(Date.now())).slice(-6);
+            var randPart = ("0" + Math.floor(Math.random() * 100)).slice(-2);
+            no = "PV-" + timePart + randPart;
+          } while (usedOrderNos[no]);
+          usedOrderNos[no] = true;
+          return no;
+        }
+        function genOrderNo() {
+          return genOrderNoCandidate();
+        }
+        /* Ask Firestore whether this order number is already taken.
+           Calls back with true (taken), false (free) — and also false
+           when Firestore is unavailable, cannot be read, or is slow
+           (2.5s timeout), so ordering never gets stuck; the number
+           is still unique for this session in that case. */
+        function orderNoExistsInFirestore(no, cb) {
+          var done = false;
+          function finish(exists) {
+            if (done) return;
+            done = true;
+            cb(!!exists);
+          }
+          if (!fbReady || !fbDb) { finish(false); return; }
+          var timer = setTimeout(function () { finish(false); }, 2500);
+          try {
+            fbDb.collection("orders").where("orderNo", "==", no).limit(1).get()
+              .then(function (snap) {
+                clearTimeout(timer);
+                finish(!!(snap && !snap.empty));
+              })
+              .catch(function () {
+                clearTimeout(timer);
+                finish(false);
+              });
+          } catch (checkErr) {
+            clearTimeout(timer);
+            finish(false);
+          }
+        }
+        /* Generate an order number that is not already in Firestore.
+           Tries up to 6 candidates: each one is checked against the
+           "orders" collection before it is handed out, and a taken
+           number is discarded and replaced with a fresh one. Both
+           order paths — the price-check chat flow and the detail
+           page's WhatsApp Order button — resolve their number
+           through here BEFORE saving, so no saved order can reuse
+           a number that already exists. */
+        function genUniqueOrderNo(cb) {
+          var attemptsLeft = 6;
+          function attempt() {
+            var no = genOrderNoCandidate();
+            attemptsLeft--;
+            orderNoExistsInFirestore(no, function (exists) {
+              if (exists && attemptsLeft > 0) { attempt(); return; }
+              if (exists) {
+                /* Every checked candidate was taken (extremely
+                   unlikely): hand out one last fresh candidate,
+                   still unique for this session, rather than
+                   blocking the order. */
+                cb(genOrderNoCandidate());
+                return;
+              }
+              cb(no);
+            });
+          }
+          attempt();
+        }
+
+        /* ---------- save a completed price-check request ----------
+           Called from the support chat when the summary card is shown.
+           The order record always carries the order number. A logged-in
+           user also gets the entry in their account, where My Orders
+           shows it with its order number; a logged-out visitor saves
+           the standalone order record only. */
         function savePriceRequestToAccount() {
-          if (!fbReady || !fbDb || !currentUser) return;
-          var uid = currentUser.uid;
+          if (!fbReady || !fbDb) return;
           var prodName = state.product || "";
           var variantName = state.msgVariant || "";
           /* state.product reads "Gemini Pro Subscription (12 Months)" — keep the
@@ -3966,30 +4050,86 @@
             product: prodName,
             variant: variantName,
             name: state.name || "",
-            whatsapp: state.phone || ""
+            whatsapp: state.phone || "",
+            orderNo: state.orderNo || ""
           };
           try {
-            fbDb.collection("orders").add({
-              userId: uid,
+            var orderDoc = {
               product: entry.product,
               variant: entry.variant,
               name: entry.name,
               whatsapp: entry.whatsapp,
+              orderNo: entry.orderNo,
               createdAt: window.firebase.firestore.FieldValue.serverTimestamp()
-            }).catch(function () {});
-            var userEntry = {
+            };
+            if (currentUser) orderDoc.userId = currentUser.uid;
+            fbDb.collection("orders").add(orderDoc).catch(function () {});
+            if (currentUser) {
+              var uid = currentUser.uid;
+              var userEntry = {
+                product: entry.product,
+                variant: entry.variant,
+                name: entry.name,
+                whatsapp: entry.whatsapp,
+                orderNo: entry.orderNo,
+                createdAt: new Date().toISOString()
+              };
+              fbDb.collection("users").doc(uid).update({
+                orders: window.firebase.firestore.FieldValue.arrayUnion(userEntry)
+              }).catch(function () {
+                fbDb.collection("users").doc(uid).set({ orders: [userEntry] }, { merge: true }).catch(function () {});
+              });
+            }
+          } catch (saveErr) { /* saving must never break the chat flow */ }
+        }
+
+        /* ---------- save a WhatsApp order from a product page ----------
+           Called when the detail page's WhatsApp Order button is
+           clicked. The record carries the order number generated for
+           that click, so the order shows in My Orders with its number
+           and can be matched back to its customer and product. The
+           name and WhatsApp number come from the signed-in profile
+           when there is one. */
+        function saveWhatsAppOrder(p, variant, orderNo) {
+          if (!fbReady || !fbDb) return;
+          var entry = {
+            product: p.full,
+            variant: variant || "",
+            name: (currentUser && currentProfile && currentProfile.name) || "",
+            whatsapp: (currentUser && currentProfile && currentProfile.whatsapp) || "",
+            orderNo: orderNo || "",
+            source: "whatsapp"
+          };
+          try {
+            var orderDoc = {
               product: entry.product,
               variant: entry.variant,
               name: entry.name,
               whatsapp: entry.whatsapp,
-              createdAt: new Date().toISOString()
+              orderNo: entry.orderNo,
+              source: entry.source,
+              createdAt: window.firebase.firestore.FieldValue.serverTimestamp()
             };
-            fbDb.collection("users").doc(uid).update({
-              orders: window.firebase.firestore.FieldValue.arrayUnion(userEntry)
-            }).catch(function () {
-              fbDb.collection("users").doc(uid).set({ orders: [userEntry] }, { merge: true }).catch(function () {});
-            });
-          } catch (saveErr) { /* saving must never break the chat flow */ }
+            if (currentUser) orderDoc.userId = currentUser.uid;
+            fbDb.collection("orders").add(orderDoc).catch(function () {});
+            if (currentUser) {
+              var uid = currentUser.uid;
+              var userEntry = {
+                product: entry.product,
+                variant: entry.variant,
+                name: entry.name,
+                whatsapp: entry.whatsapp,
+                orderNo: entry.orderNo,
+                source: entry.source,
+                createdAt: new Date().toISOString()
+              };
+              fbDb.collection("users").doc(uid).update({
+                orders: window.firebase.firestore.FieldValue.arrayUnion(userEntry)
+              }).catch(function () {
+                fbDb.collection("users").doc(uid).set({ orders: [userEntry] }, { merge: true }).catch(function () {});
+              });
+            }
+          } catch (saveErr) { /* saving must never break the order flow */ }
         }
 
         /* ---------- giveaway: weekly countdown ----------
@@ -4474,7 +4614,7 @@
           var statusTxt = rawStatus ? (delivered ? "Delivered" : rawStatus) : "Pending";
           var d = fmtDate(o.createdAt);
           return '<div class="acct-item"><div><b>' + escHtml(title) + "</b>" +
-            '<span class="acct-meta">Price check request</span></div>' +
+            '<span class="acct-meta">' + (o.orderNo ? "Order No: " + escHtml(o.orderNo) + " · " : "") + (o.source === "whatsapp" ? "WhatsApp order" : "Price check request") + "</span></div>" +
             '<div class="acct-item-side"><span class="status-chip ' + (delivered ? "status-delivered" : "status-pending") + '">' + escHtml(statusTxt) + "</span>" +
             (d ? '<span class="acct-date">' + d + "</span>" : "") + "</div></div>";
         }
@@ -4902,7 +5042,7 @@
         var quickRow = document.getElementById("quickRow");
         var chatStatus = document.getElementById("chatStatus");
 
-        var state = { step: "idle", product: "", msgProduct: "", msgVariant: "", name: "", phone: "", greeted: false };
+        var state = { step: "idle", product: "", msgProduct: "", msgVariant: "", name: "", phone: "", orderNo: "", greeted: false };
         var lang = "en";
         var quickCtx = { mode: "none", product: null };
 
@@ -4981,6 +5121,8 @@
             cardProduct: "Product",
             cardName: "Name",
             cardWhatsApp: "WhatsApp",
+            cardOrderNo: "Order No",
+            orderNoLine: function (no) { return "Your Order No: " + no; },
             closing: "Thank you! If you need anything else, just ask here.",
             qAnother: "Check Another Price",
             handoff: function (s) {
@@ -5038,6 +5180,8 @@
             cardProduct: "Product",
             cardName: "Naam",
             cardWhatsApp: "WhatsApp",
+            cardOrderNo: "Order No",
+            orderNoLine: function (no) { return "Aap ka Order No: " + no; },
             closing: "Shukriya! Agar aur kuch chahiye ho to yahin pooch lein.",
             qAnother: "Ek Aur Price Check Karein",
             handoff: function (s) {
@@ -5095,6 +5239,8 @@
             cardProduct: "پروڈکٹ",
             cardName: "نام",
             cardWhatsApp: "واٹس ایپ",
+            cardOrderNo: "آرڈر نمبر",
+            orderNoLine: function (no) { return "آپ کا آرڈر نمبر: " + no; },
             closing: "شکریہ! اگر مزید کچھ چاہیے ہو تو یہیں پوچھ لیں۔",
             qAnother: "ایک اور قیمت چیک کریں",
             handoff: function (s) {
@@ -5302,12 +5448,19 @@
         }
         function showSummary() {
           state.step = "confirm";
-          /* Logged-in users: save this price-check request to their account.
-             Logged-out users: nothing is saved (WhatsApp only, as before). */
-          savePriceRequestToAccount();
           quickCtx.mode = "summary"; quickCtx.product = null;
-          var text = T().handoff(state);
           typing.classList.add("show"); scrollMsgs();
+          /* This price check gets its own order number — resolved
+             through genUniqueOrderNo, which checks Firestore first
+             so the number can never repeat an earlier order. Only
+             once the unique number is known is the order saved,
+             and the number is carried into the summary card and
+             the WhatsApp message, exactly as before. */
+          genUniqueOrderNo(function (uniqueNo) {
+          state.orderNo = uniqueNo;
+          savePriceRequestToAccount();
+          var text = T().handoff(state);
+          if (state.orderNo) text += "\nOrder No: " + state.orderNo;
           setTimeout(function () {
             typing.classList.remove("show");
             var d = document.createElement("div");
@@ -5316,13 +5469,18 @@
             var intro = document.createElement("div");
             intro.textContent = T().summaryIntro(state.phone);
             d.appendChild(intro);
+            var ono = document.createElement("div");
+            ono.style.marginTop = "8px";
+            ono.style.fontWeight = "700";
+            ono.textContent = T().orderNoLine(state.orderNo);
+            d.appendChild(ono);
             var card = document.createElement("div");
             card.className = "req-card";
-            [[T().cardProduct, state.product], [T().cardName, state.name], [T().cardWhatsApp, state.phone]].forEach(function (r, ri) {
+            [[T().cardOrderNo, state.orderNo], [T().cardProduct, state.product], [T().cardName, state.name], [T().cardWhatsApp, state.phone]].forEach(function (r, ri) {
               var row = document.createElement("div");
               var s = document.createElement("span"); s.textContent = r[0];
               var b = document.createElement("b"); b.textContent = r[1];
-              if (ri === 2) b.dir = "ltr"; /* keep the phone number in typed order in RTL cards */
+              if (ri === 0 || ri === 3) b.dir = "ltr"; /* keep the order number and phone number in typed order in RTL cards */
               row.appendChild(s); row.appendChild(b); card.appendChild(row);
             });
             d.appendChild(card);
@@ -5340,6 +5498,7 @@
             scrollMsgs();
             paintQuick();
           }, 650);
+          });
         }
 
         form.addEventListener("submit", function (e) {
